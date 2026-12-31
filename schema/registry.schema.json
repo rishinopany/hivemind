@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HiveMind registry row",
+  "description": "One line of registry.jsonl: a seeded comb. Renders one row of the index.md table; Last refreshed comes from the comb's overview.md stamp.",
+  "type": "object",
+  "required": ["comb", "workspace", "packages", "purpose"],
+  "additionalProperties": false,
+  "properties": {
+    "comb": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "workspace": {"type": "string", "minLength": 1, "pattern": "^[^`\\n]*$"},
+    "root": {"type": "string", "pattern": "^[^`\\n]*$"},
+    "note": {"type": "string", "pattern": "^[^\\n]*$"},
+    "packages": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "^[^\\n]*$"}},
+    "purpose": {"type": "string", "minLength": 1, "pattern": "^[^\\n]*$"},
+    "lands": {"type": "string", "enum": ["cr", "main"]}
+  }
+}

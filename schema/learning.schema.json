@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HiveMind learning",
+  "description": "One line of learnings.jsonl. Renders as `- **rule**<sep>why` under its section heading in `hive learn list --view`.",
+  "type": "object",
+  "required": ["id", "section", "rule"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*-L([0-9]{4}|-[0-9a-f]{4,8})$"},
+    "section": {"type": "string", "enum": ["coding-conventions", "gotchas", "agent-workflow", "design-boundaries",
+                                           "git-build", "local-environment"]},
+    "rule": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\n]*$"},
+    "why": {"type": "string", "pattern": "^[^\\n]*$"},
+    "sep": {"type": "string", "enum": [" — ", ", ", " ", ""]},
+    "anchor": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "source": {"type": "string"},
+    "added": {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"},
+    "confirmed": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  }
+}
