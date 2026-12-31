@@ -9,6 +9,8 @@ from tests.test_smoke import REPO
 
 LEAKS = re.compile(r"nopany|/code-review|\bExplore\b|\bretro\b|hive-(seed|prime|spec|grill|ship|sync)|workplace|"
                    r"rishinopany|Rishi")
+# The project's own public address is the one owner reference the repo may carry.
+OWN_REPO = "github.com/rishinopany/hivemind"
 # CHANGELOG.md may name what the release replaced; this file has to spell the pattern out.
 EXEMPT = {"CHANGELOG.md", os.path.join("tests", "test_selfcontained.py")}
 TOP_LEVEL = {"bin", "schema", "templates", "guides", "agents", "install.sh", "tests", "README.md",
@@ -39,7 +41,7 @@ class SelfContained(unittest.TestCase):
             if f in EXEMPT:
                 continue
             with open(os.path.join(REPO, f), encoding="utf-8", errors="replace") as fh:
-                hits += ["%s:%d: %s" % (f, n, line.strip()) for n, line in enumerate(fh, 1) if LEAKS.search(line)]
+                hits += ["%s:%d: %s" % (f, n, line.strip()) for n, line in enumerate(fh, 1) if LEAKS.search(line.replace(OWN_REPO, ""))]
         self.assertEqual(hits, [], "\n".join(hits))
 
     def test_only_the_release_layout_ships(self):
