@@ -11,7 +11,7 @@ run a shell command.
 It needs `python3` 3.9 or newer and git. Nothing else.
 
 ```bash
-git clone https://github.com/<owner>/hivemind.git
+git clone https://github.com/rishinopany/hivemind.git
 cd hivemind && ./install.sh
 ```
 
