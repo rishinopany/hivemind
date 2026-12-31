@@ -134,26 +134,26 @@ class UnionMerge(Fixture):
         with open(path, "a") as f:  # git keeps one copy of a line both sides added; a hand merge can keep two
             f.write(last + "\n")
             f.write(json.dumps(dict(line, rule="Branch b rule")) + "\n")  # a second copy of one version
-        found = json.loads(self.hive("garden", "--no-refs", "--json").stdout)["data"]
+        found = json.loads(self.hive("inspect", "--no-refs", "--json").stdout)["data"]
         self.assertEqual([f["id"] for f in found if f["check"] == "dup-id"], ["demo-L0003"])
         conflict = [f for f in found if f["check"] == "dup-id-conflict"]
         self.assertEqual([f["id"] for f in conflict], ["demo-L0002"])
         self.assertEqual(sorted(v["rule"] for v in conflict[0]["versions"]), ["Branch a rule", "Branch b rule"])
         self.assertIn("hive learn rm demo-L0002", conflict[0]["fix"])
         before = self.snapshot()
-        self.assertIn("next: hive learn rm demo-L0002", self.hive("garden", "--dedupe", "--dry-run").stdout)
+        self.assertIn("next: hive learn rm demo-L0002", self.hive("inspect", "--dedupe", "--dry-run").stdout)
         self.assertEqual(self.snapshot(), before)
-        self.hive("garden", "--dedupe")
+        self.hive("inspect", "--dedupe")
         with open(path) as f:
             recs = [json.loads(x) for x in f]
         self.assertEqual([r["rule"] for r in recs if r["id"] == "demo-L0003"], ["Same on both"])
         # Differing versions keep their id: no record is renumbered, only identical copies go.
         self.assertEqual(sorted(r["rule"] for r in recs if r["id"] == "demo-L0002"), ["Branch a rule", "Branch b rule"])
         self.assertFalse([r for r in recs if re.match(r"demo-L-", r["id"])])
-        found = json.loads(self.hive("garden", "--no-refs", "--json").stdout)["data"]
+        found = json.loads(self.hive("inspect", "--no-refs", "--json").stdout)["data"]
         self.assertEqual([f["check"] for f in found if str(f["check"]).startswith("dup-")], ["dup-id-conflict"])
         self.hive("learn", "rm", "demo-L0002")
-        self.assertFalse([f for f in json.loads(self.hive("garden", "--no-refs", "--json").stdout)["data"]
+        self.assertFalse([f for f in json.loads(self.hive("inspect", "--no-refs", "--json").stdout)["data"]
                           if str(f["check"]).startswith("dup-")])
 
     def test_identical_decision_copy_collapses_and_keeps_its_file(self):
@@ -166,7 +166,7 @@ class UnionMerge(Fixture):
         rec = json.loads(line)
         md = os.path.join(self.root, "combs", "demo", "decisions", rec["file"])
         self.assertTrue(os.path.isfile(md))
-        self.hive("garden", "--dedupe")
+        self.hive("inspect", "--dedupe")
         with open(path) as f:
             self.assertEqual([x for x in f.read().splitlines() if json.loads(x)["id"] == rec["id"]], [line])
         self.assertTrue(os.path.isfile(md))
@@ -178,7 +178,7 @@ class UnionMerge(Fixture):
         row = [r for r in rows if r["comb"] == "demo"][0]
         with open(path, "a") as f:
             f.write(json.dumps(dict(row, workspace="/elsewhere")) + "\n")
-        found = [f for f in json.loads(self.hive("garden", "--no-refs", "--json").stdout)["data"]
+        found = [f for f in json.loads(self.hive("inspect", "--no-refs", "--json").stdout)["data"]
                  if f["check"] == "dup-comb"]
         self.assertEqual([f["comb"] for f in found], ["demo"])
         self.assertIn("registry.jsonl", found[0]["fix"])

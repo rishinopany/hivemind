@@ -1,4 +1,4 @@
-"""`hive compact`: analyze lists old closed specs; apply swaps in a summary, commits, and git restores the original."""
+"""`hive cap` (alias `compact`): analyze lists old closed specs; apply swaps in a summary, commits, and git restores the original."""
 
 import json
 import os
@@ -22,11 +22,11 @@ class Compact(Fixture):
     def test_refuses_outside_git_and_open_specs(self):
         body = os.path.join(self.root, ".body")
         write(body, "Summary.\n")
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("next: hive spec close", r.stderr)
         self.close_old()
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("not a git repo", r.stderr)
 
@@ -36,27 +36,27 @@ class Compact(Fixture):
         self.hive("init")
         self.git("add", "-A")
         self.git("commit", "-qm", "closed")
-        data = json.loads(self.hive("compact", "--analyze", "--json").stdout)["data"]
+        data = json.loads(self.hive("cap", "--analyze", "--json").stdout)["data"]
         self.assertEqual([r["spec"] for r in data["specs"]], [SPEC])
         self.assertIn("learnings: skipped", data["note"])
-        self.assertEqual(json.loads(self.hive("compact", "--analyze", "--days", "9999", "--json").stdout)["data"]["specs"], [])
+        self.assertEqual(json.loads(self.hive("cap", "--analyze", "--days", "9999", "--json").stdout)["data"]["specs"], [])
 
         with open(os.path.join(self.root, REL, "requirements.md"), encoding="utf-8") as f:
             original = f.read()
         body = os.path.join(self.root, ".cache", "body.txt")
         write(body, "Smoke test spec: two steps, both trivial.\n")
         write(os.path.join(self.root, REL, "tasks.md"), "dirty\n")
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("uncommitted changes", r.stderr)
         self.git("checkout", "--", REL)
 
         before = self.snapshot()
         self.assertIn("would remove %s/requirements.md" % REL,
-                      self.hive("compact", "--apply", SPEC, "--body-file", body, "--dry-run").stdout)
+                      self.hive("cap", "--apply", SPEC, "--body-file", body, "--dry-run").stdout)
         self.assertEqual(self.snapshot(), before)
 
-        out = self.hive("compact", "--apply", SPEC, "--body-file", body).stdout
+        out = self.hive("cap", "--apply", SPEC, "--body-file", body).stdout
         self.assertIn("restore with: git -C %s show " % self.root, out)
         self.assertEqual(sorted(os.listdir(os.path.join(self.root, REL))), ["summary.md"])
         with open(os.path.join(self.root, REL, "summary.md"), encoding="utf-8") as f:
@@ -65,13 +65,13 @@ class Compact(Fixture):
         self.assertIn("> Restore: git -C %s show " % self.root, summary)
         self.assertIn("Smoke test spec: two steps", summary)
         self.assertEqual(self.git("status", "--porcelain"), "")
-        self.assertTrue(self.git("log", "-1", "--format=%B").startswith("hive compact %s" % SPEC))
+        self.assertTrue(self.git("log", "-1", "--format=%B").startswith("hive cap %s" % SPEC))
         self.assertEqual(self.git("show", "HEAD~1:%s/requirements.md" % REL), original)
         listed = self.hive("spec", "list", "--done").stdout
         self.assertIn(SPEC, listed)
         self.hive("index", "--check")
-        self.assertEqual(json.loads(self.hive("compact", "--analyze", "--json").stdout)["data"]["specs"], [])
-        self.assertIn("already compacted", self.hive("compact", "--apply", SPEC, "--body-file", body).stdout)
+        self.assertEqual(json.loads(self.hive("cap", "--analyze", "--json").stdout)["data"]["specs"], [])
+        self.assertIn("already capped", self.hive("cap", "--apply", SPEC, "--body-file", body).stdout)
 
     def committed_root(self, closed="2026-01-02"):
         self.hive("spec", "close", SPEC)
@@ -89,29 +89,29 @@ class Compact(Fixture):
         write(os.path.join(self.root, REL, "notes.txt"), "only here\n")
         with open(os.path.join(self.root, ".git", "info", "exclude"), "a") as f:
             f.write("notes.txt\n")
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("notes.txt is not in git's HEAD", r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(self.root, REL, "notes.txt")))
         self.assertTrue(os.path.isfile(os.path.join(self.root, REL, "requirements.md")))
 
-    def test_retry_finishes_an_uncommitted_compaction(self):
+    def test_retry_finishes_an_uncommitted_cap(self):
         body = self.committed_root()
         hook = os.path.join(self.root, ".git", "hooks", "pre-commit")
         write(hook, "#!/bin/sh\nexit 1\n")
         os.chmod(hook, 0o755)
-        self.assertNotEqual(self.run_hive("compact", "--apply", SPEC, "--body-file", body).returncode, 0)
+        self.assertNotEqual(self.run_hive("cap", "--apply", SPEC, "--body-file", body).returncode, 0)
         self.assertEqual(sorted(os.listdir(os.path.join(self.root, REL))), ["summary.md"])
         os.remove(hook)
-        self.assertIn("compacted; restore with", self.hive("compact", "--apply", SPEC, "--body-file", body).stdout)
+        self.assertIn("capped; restore with", self.hive("cap", "--apply", SPEC, "--body-file", body).stdout)
         self.assertEqual(self.git("status", "--porcelain"), "")
-        self.assertTrue(self.git("log", "-1", "--format=%B").startswith("hive compact %s" % SPEC))
-        self.assertIn("already compacted", self.hive("compact", "--apply", SPEC, "--body-file", body).stdout)
+        self.assertTrue(self.git("log", "-1", "--format=%B").startswith("hive cap %s" % SPEC))
+        self.assertIn("already capped", self.hive("cap", "--apply", SPEC, "--body-file", body).stdout)
 
     def test_apply_refuses_what_analyze_would_not_list(self):
         import datetime
         body = self.committed_root(closed=datetime.date.today().isoformat())
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("not more than --days 30", r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(self.root, REL, "requirements.md")))
@@ -119,12 +119,12 @@ class Compact(Fixture):
     def test_analyze_skips_an_invalid_closed_date(self):
         self.hive("spec", "close", SPEC)
         self.hive("spec", "set", SPEC, "Closed", "2026-02-30")
-        data = json.loads(self.hive("compact", "--analyze", "--json").stdout)["data"]
+        data = json.loads(self.hive("cap", "--analyze", "--json").stdout)["data"]
         self.assertEqual(data["specs"], [])
         self.assertEqual([(r["spec"], r["why"]) for r in data["skipped"]],
                          [(SPEC, "%s has invalid Closed date 2026-02-30" % SPEC)])
         body = os.path.join(self.root, ".body")
         write(body, "Summary.\n")
-        r = self.run_hive("compact", "--apply", SPEC, "--body-file", body)
+        r = self.run_hive("cap", "--apply", SPEC, "--body-file", body)
         self.assertEqual(r.returncode, 5, r.stderr)
         self.assertIn("invalid Closed date", r.stderr)

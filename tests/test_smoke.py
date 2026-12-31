@@ -98,7 +98,7 @@ class Smoke(unittest.TestCase):
         self.assertIn("Widget", self.hive("lex", "list", "--comb", "demo"))
         self.hive("decision", "add", "--comb", "demo", "--title", "Pick one", "--status", "accepted")
         self.assertIn("Pick one", self.hive("decision", "list", "--comb", "demo"))
-        self.hive("garden", "--no-refs")
+        self.hive("inspect", "--no-refs")
         out = self.hive("prime", "demo")
         self.assertIn("Rule one", out)
         self.assertIn("2026-01-01-smoke", out)

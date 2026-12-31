@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" alt="HiveMind logo: a bee in a honeycomb cell" width="160"></p>
+
 # HiveMind
 
 HiveMind is project memory and task specs for coding agents, kept as plain text in a git repo and
@@ -38,24 +40,27 @@ snippet is current.
 
 ## The model
 
-- **Root.** One directory, a git repo of its own (`~/.hivemind` by default). It holds your data. The
-  CLI lives in this repo; the root holds no code.
+- **Root.** The hive: one directory, a git repo of its own (`~/.hivemind` by default). It holds your
+  data. The CLI lives in this repo; the root holds no code.
 - **Comb.** One project: a workspace path, its packages and a purpose, registered in
-  `registry.jsonl`. Each comb has a hand-written `overview.md`, a `links.md`, and the records below
-  under `combs/<comb>/`.
+  `registry.jsonl`. Each comb has a hand-written `overview.md`, a `links.md` (its waggle: where to
+  find things), and the records below under `combs/<comb>/`.
 - **Spec.** A task's plan under `combs/<comb>/specs/<date-slug>/`: `spec.md` for small work, or
   requirements, design, tasks and lessons for larger work. A Progress block is the handoff between
   sessions.
 - **Learnings.** One-line rules with a why and a source, per comb (`learnings.jsonl`) or for every task
-  (`workflow/learnings.jsonl`). They grow when a task closes and its lessons are promoted.
+  (`workflow/learnings.jsonl`). They grow when a task closes: its lessons are the nectar, promoted
+  into learnings, the honey. The workflow learnings and `hive guide rules` are the
+  colony rules every task follows.
 - **Lexicon.** Terms an agent cannot infer (`lexicon.jsonl`), so agent and human mean the same thing.
 - **Decisions.** One file per real fork: the options, the choice and why, so a rejected option does
   not come back. A reversal supersedes the old decision.
 - **Ready.** `hive ready` lists open specs whose `Depends on` specs are all closed: the work you can
   pick up.
 
-Records get hash IDs (`myapp-L-3f2a9c`), so two machines rarely pick the same ID; after a merge,
-`hive garden` reports any ID that landed twice. `hive compact` replaces old closed specs with a summary; git keeps the originals.
+Records get hash IDs (`myapp-L-3f2a9c`), so two machines sharing one root (an
+apiary) rarely pick the same ID; after a merge, `hive inspect` reports any ID that landed twice. `hive cap`
+seals old closed specs into a summary; git keeps the originals.
 
 ## Guides
 
@@ -86,8 +91,8 @@ the rules, the session-close checklist and the ready list.
 | `hive lex` | List or change lexicon terms |
 | `hive decision` | List, add or change decision headers |
 | `hive index` | Regenerate the indexes and rendered views |
-| `hive garden` | Run the upkeep checks: duplicate IDs, missing sources, dangling references and more |
-| `hive compact` | Summarize closed specs to shrink the root |
+| `hive inspect` | Run the upkeep checks: duplicate IDs, missing sources, dangling references and more |
+| `hive cap` | Seal closed specs into a summary to shrink the root |
 
 `hive <noun> --help` leads with examples and says which files the command changes.
 

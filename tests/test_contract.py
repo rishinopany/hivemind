@@ -20,8 +20,8 @@ L1, T1 = "demo-L0001", "demo-T0001"
 READS = [
     ["comb", "list"], ["comb", "show", "demo"], ["spec", "list"], ["spec", "show", SPEC], ["spec", "show", SPEC, "Status"],
     ["spec", "progress", SPEC], ["learn", "list"], ["lex", "list", "--comb", "demo"], ["decision", "list"],
-    ["index", "--check"], ["garden", "--no-refs"], ["prime", "demo"], ["prime"], ["prime", "demo", "--spec", SPEC],
-    ["guide"], ["guide", "spec"], ["spec", "brief", SPEC], ["garden", "--status", "--comb", "demo"],
+    ["index", "--check"], ["inspect", "--no-refs"], ["prime", "demo"], ["prime"], ["prime", "demo", "--spec", SPEC],
+    ["guide"], ["guide", "spec"], ["spec", "brief", SPEC], ["inspect", "--status", "--comb", "demo"],
 ]
 
 # Each write changes the fixture; REPEATABLE ones report `unchanged` when run a second time.
@@ -227,7 +227,7 @@ class Contract(Fixture):
             (["progress", SPEC], "hive spec progress " + SPEC),
             (["next", "--tick", SPEC, "2"], "hive spec next --tick %s 2" % SPEC),
             (["learn", "list", "--service", "demo"], "hive learn list --comb demo"),
-            (["garden", "--service=demo"], "hive garden --comb=demo"),
+            (["garden", "--service=demo"], "hive inspect --comb=demo"),
             (["spec", "get", SPEC, "Status"], "hive spec show %s Status" % SPEC),
             (["learn", "edit", L1, "--why", "x"], "hive learn set %s --why x" % L1),
         ]
@@ -239,11 +239,23 @@ class Contract(Fixture):
 
     def test_help_leads_with_examples(self):
         for noun in ("prime", "guide", "comb", "spec", "links", "worktree", "learn", "lex", "decision", "index",
-                     "garden"):
+                     "inspect", "cap"):
             with self.subTest(noun):
                 out = self.hive(noun, "--help").stdout
                 self.assertRegex(out, r"^usage: hive %s[^\n]*(\n[^\n]+)*\n\nExamples:\n  hive %s" % (noun, noun))
                 self.assertIn("\nChanges: ", out)
+
+    def test_old_noun_names_run_as_aliases(self):
+        for new, old in ((["cap", "--analyze"], ["compact", "--analyze"]), (["inspect"], ["garden"])):
+            for extra in ([], ["--json"]):
+                with self.subTest(old=old, extra=extra):
+                    a, b = self.run_hive(*new, *extra), self.run_hive(*old, *extra)
+                    self.assertEqual((a.returncode, a.stdout, a.stderr), (b.returncode, b.stdout, b.stderr))
+        out = self.hive("--help").stdout
+        for noun in ("cap", "inspect"):
+            self.assertRegex(out, r"\n    %s " % noun)
+        for noun in ("compact", "garden"):
+            self.assertNotIn(noun, out)
 
     def test_body_file(self):
         r = self.hive("learn", "add", "--comb", "demo", "--section", "gotchas", "--body-file", "-", "--source", SPEC,

@@ -12,6 +12,8 @@ from .common import HiveError, err, root
 REMOVED = {("registry",): ["comb"], ("specs",): ["spec", "list"], ("progress",): ["spec", "progress"],
            ("next",): ["spec", "next"], ("spec", "get"): ["spec", "show"], ("learn", "edit"): ["learn", "set"],
            ("lex", "edit"): ["lex", "set"]}
+# Earlier noun names that still run, rewritten before parsing so `hive --help` lists only the current name.
+ALIASES = {"compact": "cap", "garden": "inspect"}
 
 
 def build():
@@ -55,7 +57,7 @@ def main(argv):
         return _fail(argv, HiveError("%s%s" % ("%s: " % where if where else "", e.strerror or e), 1,
                                      "ls -ld %s" % shlex.quote(str(where)) if where else None))
     except UnicodeDecodeError as e:
-        return _fail(argv, HiveError("a file is not UTF-8 text (%s); re-save it as UTF-8" % e, 1, "hive garden"))
+        return _fail(argv, HiveError("a file is not UTF-8 text (%s); re-save it as UTF-8" % e, 1, "hive inspect"))
     except subprocess.TimeoutExpired as e:
         return _fail(argv, HiveError("`%s` timed out after %gs" % (
             e.cmd if isinstance(e.cmd, str) else shlex.join(map(str, e.cmd)), e.timeout), 1,
@@ -70,6 +72,8 @@ def _fail(argv, e):
 
 
 def _run(argv):
+    if argv and argv[0] in ALIASES:
+        argv = [ALIASES[argv[0]]] + list(argv[1:])
     removed(argv)
     p = build()
     a, extra = p.parse_known_args(argv)

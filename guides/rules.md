@@ -1,6 +1,6 @@
 # Workflow rules
 
-> The rules every task follows, and the checklist for ending a session.
+> The colony rules every task follows, and the checklist for ending a session.
 
 - Prime before you work: `hive prime <comb>`. Pick new work from `hive ready`; resume a task with `hive prime <comb> --spec <slug>`. Read the detail it lists only when the brief does not answer the question.
 - Ground every claim, requirement and design choice in the comb's docs or the code. Never invent context. A comb `hive` does not know gets seeded first (`hive guide seed`).

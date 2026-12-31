@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `hive compact` is now `hive cap`: it seals old done specs into a summary, and a sealed spec is
+  "capped".
+- `hive garden` is now `hive inspect`.
+- The old names still run as aliases with the same behavior; `hive --help` lists only the new ones.
+
 ## 0.1.0 — 2026-12-31
 
 First public release. It replaces an earlier set of private agent skills with one CLI and text that

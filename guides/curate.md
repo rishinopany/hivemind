@@ -1,8 +1,8 @@
 # Curating lessons and decisions
 
-> How to turn a task's lessons and garden findings into learnings, terms, links and decision records.
+> How to turn a task's lessons (nectar) and inspect findings into learnings (honey), terms, links and decision records.
 
-Curate at close, or when `hive garden --comb <comb>` reports findings. Candidates: each Takeaway in the spec's lessons, review entries, feedback your agent keeps in its own memory for this workspace (read only), and links in the spec and `artifacts/`. A Takeaway says a rule exists; it does not say where it belongs or whether it clears the bar.
+Curate at close, or when `hive inspect --comb <comb>` reports findings. Candidates: each Takeaway in the spec's lessons, review entries, feedback your agent keeps in its own memory for this workspace (read only), and links in the spec and `artifacts/`. A Takeaway says a rule exists; it does not say where it belongs or whether it clears the bar.
 
 ## Route each candidate (first match wins)
 
@@ -29,7 +29,7 @@ Most lessons stay task history.
 
 1. Find the nearest entries: `hive learn list --comb <comb> --grep '<terms>' --full` (`--workflow` for workflow; `hive lex list --grep` for a term).
 2. Classify: **add** (nothing covers it), **update** (one stale or weaker entry; rewrite it), **merge** (several say one thing; keep one, rewrite, remove the rest), **delete-existing** (an entry is wrong or obsolete), **noop**.
-3. Garden findings are leads, not orders. A dangling reference: grep the token and its likely new names; update a moved pointer; delete only when the guarded thing is gone. An external name (a cloud API, a flag, a library symbol) is never grounds to delete. An unconfirmed or sourceless entry still true gets `hive learn confirm <id>`, and `--source` when you can name its origin.
+3. Inspect findings are leads, not orders. A dangling reference: grep the token and its likely new names; update a moved pointer; delete only when the guarded thing is gone. An external name (a cloud API, a flag, a library symbol) is never grounds to delete. An unconfirmed or sourceless entry still true gets `hive learn confirm <id>`, and `--source` when you can name its origin.
 4. Enforce the caps in `caps.py`. Over a cap, merge or delete oldest-unconfirmed, then lowest-value entries. Make the write that pushed it over; never skip one to stay under.
 5. Write through `hive learn add|set|rm|confirm` and `hive lex add|set|rm`, one call per change. A rule over 160 characters fails validation.
 

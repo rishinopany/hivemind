@@ -1,4 +1,4 @@
-"""`hive compact`: replace a long-closed spec bundle with an agent-written summary, committed so git restores it."""
+"""`hive cap`: replace a long-closed spec bundle with an agent-written summary, committed so git restores it."""
 
 import datetime
 import os
@@ -14,13 +14,13 @@ SUMMARY = "summary.md"
 
 
 def register(sub):
-    p = output.noun(sub, "compact", "Summarize closed specs to shrink the root; git keeps the originals.", [
-        "hive compact --analyze",
-        "hive compact --analyze --comb demo --days 90 --json",
-        "hive compact --apply demo/2026-01-01-thing --body-file summary.txt --dry-run",
+    p = output.noun(sub, "cap", "Seal closed specs into a summary to shrink the root; git keeps the originals.", [
+        "hive cap --analyze",
+        "hive cap --analyze --comb demo --days 90 --json",
+        "hive cap --apply demo/2026-01-01-thing --body-file summary.txt --dry-run",
     ], "--analyze: nothing. --apply: the spec directory, replaced by one summary.md, the comb's indexes, and a "
        "git commit in the root", detail=(
-        " A candidate is a spec whose Status is done, closed more than --days days ago, not yet compacted, and with "
+        " A candidate is a spec whose Status is done, closed more than --days days ago, not yet capped, and with "
         "no unpromoted lesson Takeaways. Learnings are not candidates: nothing records when one is used. "
         "summary.md keeps the header, adds a `Restore:` line naming the git command that prints each original "
         "file, and holds the body you write; the spec stays listed as done."))
@@ -51,7 +51,7 @@ def closed_date(s):
 
 
 def ineligible(s, learned, days, today):
-    """(why the spec may not be compacted, the command that fixes it), or None when it may."""
+    """(why the spec may not be capped, the command that fixes it), or None when it may."""
     if not s.done:
         return "%s is %r, not done" % (s.id, s.status), "hive spec close %s" % s.id
     if s.unpromoted(learned):
@@ -61,7 +61,7 @@ def ineligible(s, learned, days, today):
         return "%s has %s" % (s.id, why), "hive spec set %s Closed <YYYY-MM-DD>" % s.id
     if (today - closed).days <= days:
         return "%s closed %d day(s) ago, not more than --days %d" % (s.id, (today - closed).days, days), \
-            "hive compact --analyze  # it is listed after %s" % (closed + datetime.timedelta(days=days)).isoformat()
+            "hive cap --analyze  # it is listed after %s" % (closed + datetime.timedelta(days=days)).isoformat()
     return None
 
 
@@ -106,11 +106,11 @@ def summary_text(s, body, restore, names):
 
 def apply(hive_root, a):
     if not a.body_file:
-        output.fail(output.USAGE, "--apply needs --body-file", "hive compact --apply %s --body-file <path>" % a.apply)
+        output.fail(output.USAGE, "--apply needs --body-file", "hive cap --apply %s --body-file <path>" % a.apply)
     a.body = None
     body = output.body(a, "body")
     if not body:
-        output.fail(output.INVALID, "the summary body is empty", "hive compact --apply %s --body-file <path>" % a.apply)
+        output.fail(output.INVALID, "the summary body is empty", "hive cap --apply %s --body-file <path>" % a.apply)
     with hive_lock(hive_root):
         s = specs.get_spec(hive_root, a.apply)
         rel = os.path.relpath(s.dir, hive_root)
@@ -118,7 +118,7 @@ def apply(hive_root, a):
         if compacted(s):
             if git_root and set(head_files(hive_root, rel)) - {SUMMARY}:
                 return finish(hive_root, s, rel)
-            return output.report([], "%s: already compacted" % s.id, spec=s.id)
+            return output.report([], "%s: already capped" % s.id, spec=s.id)
         no = ineligible(s, specs.all_learnings_text(hive_root), a.days, datetime.date.today())
         if no:
             raise HiveError(no[0], 5, no[1])
@@ -152,22 +152,22 @@ def apply(hive_root, a):
                 os.remove(os.path.join(s.dir, n))
         if output.DRY_RUN:
             written = [os.path.join(rel, n) for n in on_disk if n != SUMMARY] + [os.path.join(rel, SUMMARY)]
-            return output.report(written, "would commit: hive compact %s" % s.id, spec=s.id, restore=restore)
+            return output.report(written, "would commit: hive cap %s" % s.id, spec=s.id, restore=restore)
         return finish(hive_root, specs.get_spec(hive_root, s.id), rel)
 
 
 def finish(hive_root, s, rel):
-    """Rebuild the comb's indexes and commit the compaction already on disk."""
+    """Rebuild the comb's indexes and commit the cap already on disk."""
     restore = next((l[len("> Restore: "):] for l in s.header_text.split("\n") if l.startswith("> Restore: ")), "")
     if output.DRY_RUN:
-        return output.report([rel], "would commit the unfinished compaction of %s" % s.id, spec=s.id, restore=restore)
+        return output.report([rel], "would commit the unfinished cap of %s" % s.id, spec=s.id, restore=restore)
     planned = index.plan(hive_root, s.comb)
     index.apply(hive_root, planned, False, out=sys.stderr)
     paths = [rel] + [r for r, _ in planned]
     written = sorted(l[3:] for l in _git(hive_root, "status", "--porcelain", "--untracked-files=all", "--", *paths)
                      .splitlines())
-    _commit(hive_root, "hive compact %s\n\nOriginals: %s" % (s.id, restore), paths)
-    return output.report(written, "%s compacted; restore with: %s" % (s.id, restore.split(" (files:")[0]),
+    _commit(hive_root, "hive cap %s\n\nOriginals: %s" % (s.id, restore), paths)
+    return output.report(written, "%s capped; restore with: %s" % (s.id, restore.split(" (files:")[0]),
                          spec=s.id, restore=restore.split(" (files:")[0],
                          commit=_git(hive_root, "rev-parse", "--short", "HEAD").strip())
 
@@ -186,6 +186,6 @@ def main(a, hive_root):
                                                            r["bytes"]))
         for r in skipped:
             print("skipped %s: %s; next: %s" % (r["spec"], r["why"], r["next"]))
-        print("%d spec(s) eligible; summarize one with `hive compact --apply <comb>/<slug> --body-file F`" % len(rows))
+        print("%d spec(s) eligible; summarize one with `hive cap --apply <comb>/<slug> --body-file F`" % len(rows))
         print(note)
     return output.emit({"specs": rows, "skipped": skipped, "learnings": [], "note": note}, human)

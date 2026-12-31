@@ -13,7 +13,7 @@ LEAKS = re.compile(r"nopany|/code-review|\bExplore\b|\bretro\b|hive-(seed|prime|
 OWN_REPO = "github.com/rishinopany/hivemind"
 # CHANGELOG.md may name what the release replaced; this file has to spell the pattern out.
 EXEMPT = {"CHANGELOG.md", os.path.join("tests", "test_selfcontained.py")}
-TOP_LEVEL = {"bin", "schema", "templates", "guides", "agents", "install.sh", "tests", "README.md",
+TOP_LEVEL = {"assets", "bin", "schema", "templates", "guides", "agents", "install.sh", "tests", "README.md",
              "CHANGELOG.md", "LICENSE", ".gitignore"}
 BINARY_MAGIC = (b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe",
                 b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")

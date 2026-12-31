@@ -10,5 +10,5 @@ One or two sentences of intent or a non-obvious trade-off, then where to look:
 - `<repo path>` → `<symbol or grep-able anchor string>`: <what lives there>
 
 Point by path plus a symbol (function, class, construct, config key) or an anchor string, never a line
-number: `hive garden` greps each pointer in the comb's packages and flags one that no longer exists.
+number: `hive inspect` greps each pointer in the comb's packages and flags one that no longer exists.
 A commit-pinned permalink is only for showing a past state.

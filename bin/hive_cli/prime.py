@@ -130,7 +130,7 @@ def prime_text(hive_root, svc):
             break
     else:
         # Best effort: the brief, disambiguations, open specs and read-more index are never cut.
-        print("hive: prime %s is %d bytes, over the %d-byte budget even shrunk; `hive garden --status --comb %s` "
+        print("hive: prime %s is %d bytes, over the %d-byte budget even shrunk; `hive inspect --status --comb %s` "
               "shows what to trim" % (svc, _bytes(text), caps.PRIME_BUDGET, svc), file=sys.stderr)
     return text
 

@@ -1,4 +1,4 @@
-"""Size caps on the parts `hive prime` loads, shared by prime, garden and the sync curator."""
+"""Size caps on the parts `hive prime` loads, shared by prime, inspect and the sync curator."""
 
 PRIME_BUDGET = 14000
 OVERVIEW_MAX_BYTES = 8000

@@ -124,7 +124,7 @@ ID_LETTER = {"learning": "L", "lexicon": "T", "decision": "D"}
 def new_id(kind, owner, content, existing):
     """`<owner>-<L|T|D>-<hex>`: the shortest prefix (6 to 8 hex) of a content+time hash no id in `existing` starts with.
 
-    Two branches rarely pick the same id; when they do, `hive garden` reports the duplicate after the merge.
+    Two branches rarely pick the same id; when they do, `hive inspect` reports the duplicate after the merge.
     Sequential and 4-hex ids already issued (`demo-L0082`, `D0003`, `demo-L-3f2a`) keep resolving.
     """
     h = hashlib.sha1(("%s\n%d" % (content, time.time_ns())).encode("utf-8")).hexdigest()

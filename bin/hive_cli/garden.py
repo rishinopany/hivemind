@@ -1,4 +1,4 @@
-"""`hive garden`: the mechanical upkeep checks, each finding naming its fix."""
+"""`hive inspect`: the mechanical upkeep checks, each finding naming its fix."""
 
 import datetime
 import itertools
@@ -404,7 +404,7 @@ def duplicate_ids(hive_root, owners):
                 versions = [r for n, r in enumerate(recs) if r.get("id") == i and r not in recs[:n]]
                 if len(versions) == 1:
                     out.append(finding("dup-id", sc.rel, "id %s is on %d identical lines (a merge kept both sides)"
-                                       % (i, ids.count(i)), "hive garden --dedupe", id=i))
+                                       % (i, ids.count(i)), "hive inspect --dedupe", id=i))
                     continue
                 fix = ("hive %s rm %s drops the first version; then hive %s set %s ... to fold in what it had"
                        % (NOUN[kind], i, NOUN[kind], i)) if kind in NOUN else \
@@ -490,10 +490,10 @@ def status(hive_root, svcs):
 
 
 def register(sub):
-    p = output.noun(sub, "garden", "Upkeep checks 2 to 5, dup-id, dup-comb, no-source, unconfirmed, over-cap and "
+    p = output.noun(sub, "inspect", "Upkeep checks 2 to 5, dup-id, dup-comb, no-source, unconfirmed, over-cap and "
                     "dangling-ref.",
-                    ["hive garden", "hive garden --comb demo --no-refs --json", "hive garden --comb demo --drift",
-                     "hive garden --status --comb demo", "hive garden --dedupe --dry-run"],
+                    ["hive inspect", "hive inspect --comb demo --no-refs --json", "hive inspect --comb demo --drift",
+                     "hive inspect --status --comb demo", "hive inspect --dedupe --dry-run"],
                     "nothing; --dedupe: the JSONL stores holding identical repeated lines", detail=(
                         " Code pointers resolve against each package's checkout: <workspace>/<package> (or "
                         "<workspace>/src/<package>) when it exists, else the registry workspace. --status prints "

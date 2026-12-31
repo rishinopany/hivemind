@@ -13,11 +13,11 @@ A comb is one project HiveMind knows: a brief `hive prime` inlines, detail files
 
 ## What to write
 
-Lean and high signal per byte: cut anything the code shows or another file already says. `hive garden --status --comb <comb>` prints each file's size against its cap.
+Lean and high signal per byte: cut anything the code shows or another file already says. `hive inspect --status --comb <comb>` prints each file's size against its cap.
 
 - **The brief** (`overview.md`): `hive prime` inlines it on every prime, so it holds what every task needs and nothing else, within `OVERVIEW_MAX_BYTES` and `OVERVIEW_MAX_LINES`. Stamp `last-verified` with today and each package's commit. Lead with an At a glance table (packages, stages and accounts, triggers, canonical doc links). Then Purpose, capabilities, a short Architecture (at most one ASCII diagram; link a design doc's diagram rather than redraw it), Packages (role, entry points, key paths; 3 to 6 bullets each, no class internals or signatures), a Security summary that links the threat model as canonical, and a Current state snapshot, never a changelog. Gotchas a fresh agent would trip on stay in the brief.
 - **Detail files** (`overview/<topic>.md`): depth some tasks need and others do not (a deploy flow, a subsystem, the auth model), one topic each. Line 1 is `> Read when: <the question it answers that the brief does not>`; `hive prime` prints it. Write one only when the sources hold that depth; none is fine.
-- **Code pointers**, in both: a repo path plus a symbol or grep-able string, `` `<path>` -> `<symbol>` ``, never a line number. `hive garden` greps each on main.
+- **Code pointers**, in both: a repo path plus a symbol or grep-able string, `` `<path>` -> `<symbol>` ``, never a line number. `hive inspect` greps each on main.
 - **Links** (`links.md`): keep its six sections and fill them from the docs and tickets you read, one `hive links add <comb> --section S --title T --url U --when W` each. An empty section stays an empty heading. A page family goes in once, as its root page. Runbooks and dashboards stay out.
 - **Create** the comb with `hive comb add <comb> --workspace <path>`, one `--package` per package (`--discover-packages` lists them). It writes the skeleton from the templates and registers it.
 - **Learnings stay empty.** Do not pre-seed them from docs; they come from tasks. Rules that bind every comb live in the workflow learnings, which a new comb neither creates nor copies.
@@ -25,4 +25,4 @@ Lean and high signal per byte: cut anything the code shows or another file alrea
 
 ## Done
 
-`hive lex list --comb <comb>` prints the terms, `hive index --check` exits 0, and `hive garden --comb <comb>` shows no over-cap and no dangling reference you can fix. Summarize and link design and threat content; do not inline it. Then prime the comb in a fresh session to check it reads well.
+`hive lex list --comb <comb>` prints the terms, `hive index --check` exits 0, and `hive inspect --comb <comb>` shows no over-cap and no dangling reference you can fix. Summarize and link design and threat content; do not inline it. Then prime the comb in a fresh session to check it reads well.

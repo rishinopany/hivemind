@@ -63,7 +63,7 @@ def is_done(status):
 
 
 def spec_header_path(spec_dir):
-    """Single-file bundles keep their header in spec.md; the triplet in requirements.md; a compacted one in summary.md."""
+    """Single-file bundles keep their header in spec.md; the triplet in requirements.md; a capped one in summary.md."""
     for name in ("spec.md", "requirements.md", "summary.md"):
         p = os.path.join(spec_dir, name)
         if os.path.isfile(p):

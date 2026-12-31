@@ -6,7 +6,7 @@ Refresh and close are separate. A refresh updates the docs against merged code, 
 
 ## Is there work?
 
-Compare each package's commit in the brief's `packages:` stamp with a freshly fetched `origin/<default>` (`hive garden --comb <comb> --drift`). No drift and no spec to close: run `hive garden --comb <comb>`; with no finding to act on, report "docs current" and stop.
+Compare each package's commit in the brief's `packages:` stamp with a freshly fetched `origin/<default>` (`hive inspect --comb <comb> --drift`). No drift and no spec to close: run `hive inspect --comb <comb>`; with no finding to act on, report "docs current" and stop.
 
 ## Refresh the docs
 
@@ -19,7 +19,7 @@ Compare each package's commit in the brief's `packages:` stamp with a freshly fe
 
 ## Curate
 
-Promote the lessons and act on the garden findings: `hive guide curate`. That writes without asking; its change list is the record, and git can undo each change. A decision record is the one write that waits for the user's approval.
+Promote the lessons and act on the inspect findings: `hive guide curate`. That writes without asking; its change list is the record, and git can undo each change. A decision record is the one write that waits for the user's approval.
 
 ## Close the task
 
@@ -37,10 +37,10 @@ Only on close, only the one the spec header names, and never from a subagent. `h
 - If your own working directory is inside it, stop. Never `--force`, never `rm -rf` the remains, never `git worktree prune` to tidy up. Residue gets reported, not cleaned.
 - Then `hive worktree retire --sweep`: every worktree a closed spec still names goes through the same gate; list those it refused.
 
-## Compact old specs
+## Cap old specs
 
-When `hive compact --analyze` lists specs closed long ago, write each a summary (goal, what shipped, decisions, where the code lives) and run `hive compact --apply <comb>/<slug> --body-file F`. It commits; git keeps the originals.
+When `hive cap --analyze` lists specs closed long ago, write each a summary (goal, what shipped, decisions, where the code lives) and run `hive cap --apply <comb>/<slug> --body-file F`. It commits; git keeps the originals.
 
 ## Report the outcome
 
-One line: the slug, closed or synced, how many entries curated, prime size against its budget, learnings against their cap, any over-cap (`hive garden --status --comb <comb>`). Then one line per item that needs the user: a proposed decision, a worktree the gate refused, an issue closed with work left, a curator that stopped early, a prime above 90% of budget, commits waiting to be pushed. The change list stays out unless asked.
+One line: the slug, closed or synced, how many entries curated, prime size against its budget, learnings against their cap, any over-cap (`hive inspect --status --comb <comb>`). Then one line per item that needs the user: a proposed decision, a worktree the gate refused, an issue closed with work left, a curator that stopped early, a prime above 90% of budget, commits waiting to be pushed. The change list stays out unless asked.

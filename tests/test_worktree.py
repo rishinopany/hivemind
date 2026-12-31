@@ -1,4 +1,4 @@
-"""`hive worktree add|check|retire` against temp git repos, and garden's registry-path code pointers."""
+"""`hive worktree add|check|retire` against temp git repos, and inspect's registry-path code pointers."""
 
 import os
 import shutil
@@ -182,7 +182,7 @@ class Worktree(Fixture):
         path = self.add()
         self.assertTrue(os.path.isfile(os.path.join(path, "trunk.py")))
 
-    def test_garden_dry_run_does_not_fetch(self):
+    def test_inspect_dry_run_does_not_fetch(self):
         self.hive("comb", "set", "demo", "workspace", self.repo)
         sha = self.git(self.repo, "rev-parse", "--short", "HEAD")
         write(os.path.join(self.root, "combs", "demo", "overview.md"),
@@ -191,7 +191,7 @@ class Worktree(Fixture):
         self.git(self.git_tmp.name, "clone", "-q", self.origin, other)
         self.commit(other)
         self.git(other, "push", "-q", "origin", "HEAD:main")
-        args = ("garden", "--comb", "demo", "--drift", "--no-refs", "--json")
+        args = ("inspect", "--comb", "demo", "--drift", "--no-refs", "--json")
         moved = lambda r: [f for f in self.envelope(r)
                            if f["check"] == 5 and "moved" in f["finding"]]
         self.assertEqual(moved(self.hive(*args, "--dry-run")), [])
@@ -201,11 +201,11 @@ class Worktree(Fixture):
         with open(os.path.join(REPO, "bin", "hive_cli", "worktree.py"), encoding="utf-8") as f:
             self.assertNotIn("--force", f.read())
 
-    def test_garden_resolves_pointers_in_the_registry_workspace(self):
+    def test_inspect_resolves_pointers_in_the_registry_workspace(self):
         self.hive("comb", "set", "demo", "workspace", self.repo)
         with open(os.path.join(self.root, "combs", "demo", "overview.md"), "a", encoding="utf-8") as f:
             f.write("\nSee `parser.py` and `parse_line`, not `gone_symbol`.\n")
-        found = self.envelope(self.hive("garden", "--comb", "demo", "--json"))
+        found = self.envelope(self.hive("inspect", "--comb", "demo", "--json"))
         refs = [f.get("ref") for f in found if f["check"] == "dangling-ref"]
         self.assertEqual(refs, ["gone_symbol"])
         self.assertFalse([f for f in found if f["check"] == "dangling-ref-skipped"])
@@ -217,11 +217,11 @@ class Worktree(Fixture):
               "---\nlast-verified: 2020-01-01\npackages:\n  demo: %s\n---\n# demo\n" % sha)
         self.commit(self.repo)
         self.git(self.repo, "push", "-q", "origin", "HEAD:main")
-        found = self.envelope(self.hive("garden", "--comb", "demo", "--drift", "--no-refs", "--json"))
+        found = self.envelope(self.hive("inspect", "--comb", "demo", "--drift", "--no-refs", "--json"))
         self.assertIn("demo moved 1 commit(s) past %s" % sha, [f["finding"].split(";")[0] for f in found])
 
 
-class GardenGit(unittest.TestCase):
+class InspectGit(unittest.TestCase):
     def test_a_git_timeout_is_a_failed_call_not_a_crash(self):
         sys.path.insert(0, os.path.join(REPO, "bin"))
         from hive_cli import garden
