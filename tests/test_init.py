@@ -181,6 +181,12 @@ class Setup(TempHome):
         for want in ("hive prime", "hive --help"):
             self.assertIn(want, text)
 
+    def test_readme_quotes_the_snippet(self):
+        with open(os.path.join(REPO, "agents", "snippet.md")) as f:
+            snippet = f.read().strip()
+        with open(os.path.join(REPO, "README.md")) as f:
+            self.assertIn(snippet, f.read())
+
     def test_claude_keeps_outside_text_and_other_keys(self):
         cwd = os.path.join(self.tmp.name, "proj")
         write(os.path.join(cwd, "CLAUDE.md"), "# Mine\n\nkeep me\n")

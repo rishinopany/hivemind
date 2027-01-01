@@ -38,6 +38,33 @@ the agent's instructions file. It tells the agent to run `hive prime` first. For
 adds a SessionStart hook that runs `hive prime --hook`. `hive setup <host> --check` reports whether the
 snippet is current.
 
+### What to put in AGENTS.md
+
+`hive setup` writes this block for you. To add it by hand, for an agent `hive setup` has no host for,
+paste it into that agent's instructions file (`AGENTS.md`, `CLAUDE.md`, or the equivalent):
+
+```markdown
+## HiveMind
+
+This machine tracks work with HiveMind: per-project notes, rules, decisions and task specs, kept by the `hive` CLI.
+
+- At session start, run `hive prime` (or `hive prime <comb>` for one project) and follow what it prints.
+- `hive --help` and `hive <noun> --help` list the commands; `hive guide` explains how to do a task.
+- Record what you learn through `hive` commands. Never edit the files `hive` generates.
+```
+
+The block is enough to get an agent started. These optional lines, kept outside the markers, make the
+agent use the rest of the workflow:
+
+```markdown
+- Plan non-trivial work (three or more steps, or an architectural choice) as a HiveMind spec: pick
+  work from `hive ready`, and follow `hive guide spec` and `hive guide close`.
+- Record each correction from the user in the spec's lessons with `hive spec lesson`.
+- HiveMind is private notes. Never quote its paths, comb names or record IDs in commits, pull
+  requests or code comments.
+- Leave the text between the `hivemind` markers alone; `hive setup` rewrites it.
+```
+
 ## The model
 
 - **Root.** The hive: one directory, a git repo of its own (`~/.hivemind` by default). It holds your
